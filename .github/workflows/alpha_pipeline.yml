@@ -2,10 +2,7 @@ name: Automated Quantimental Stock Analyzer Engine
 
 on:
   schedule:
-    # Triggers the job automatically every day at 6:30 PM IST (1:00 PM UTC)
     - cron: '0 13 * * *'
-  
-  # Allows you to manually trigger the pipeline context directly from the GitHub UI
   workflow_dispatch:
 
 jobs:
@@ -15,6 +12,14 @@ jobs:
     steps:
       - name: Check out Repository Codebase
         uses: actions/checkout@v4
+
+      # DIAGNOSTIC GATE: Verify if files are actually present in the runner's workspace
+      - name: Inspect Workspace Directory Tree
+        run: |
+          echo "=== CURRENT WORKING DIRECTORY ==="
+          pwd
+          echo "=== LISTING FILES IN WORKSPACE ==="
+          ls -la
 
       - name: Initialize Production Python Environment
         uses: actions/setup-python@v5
