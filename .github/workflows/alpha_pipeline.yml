@@ -1,0 +1,38 @@
+name: Automated Quantimental Stock Analyzer Engine
+
+on:
+  schedule:
+    # Triggers the job automatically every day at 6:30 PM IST (1:00 PM UTC)
+    # This ensures it runs right after the Indian market closes and data grids settle.
+    - cron: '0 13 * * *'
+  
+  # Allows you to manually trigger the pipeline context directly from the GitHub UI for testing
+  workflow_dispatch:
+
+jobs:
+  execute-analysis:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out Repository Codebase
+        uses: actions/checkout@v4
+
+      - name: Initialize Production Python Environment
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+          # Automatically caches pip packages across runs to speed up execution
+          cache: 'pip'
+
+      - name: Deploy Pipeline Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install httpx pandas pydantic google-genai beautifulsoup4 pypdf
+
+      - name: Run Scaled Processing Engine
+        env:
+          # Inject encrypted repo environment variables safely into the runner process
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          STOCK_WEBHOOK_URL: ${{ secrets.STOCK_WEBHOOK_URL }}
+        run: |
+          python pipeline.py
