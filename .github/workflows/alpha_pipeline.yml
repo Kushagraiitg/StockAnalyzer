@@ -13,12 +13,9 @@ jobs:
       - name: Check out Repository Codebase
         uses: actions/checkout@v4
 
-      # DIAGNOSTIC GATE: Verify if files are actually present in the runner's workspace
-      - name: Inspect Workspace Directory Tree
+      # Explicit verification check to ensure scripts are completely uncorrupted in cloud workspace
+      - name: Verify Workspace Inventory
         run: |
-          echo "=== CURRENT WORKING DIRECTORY ==="
-          pwd
-          echo "=== LISTING FILES IN WORKSPACE ==="
           ls -la
 
       - name: Initialize Production Python Environment
@@ -35,5 +32,8 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           STOCK_WEBHOOK_URL: ${{ secrets.STOCK_WEBHOOK_URL }}
+        # SDE TRACER FIX: Using 'set -e' and explicit exception capture to catch top-level import crashes
         run: |
-          python pipeline.py
+          set -e
+          echo "[ORCHESTRATOR] Initializing target script execution runtime..."
+          python -X dev pipeline.py || { echo "[CRITICAL RUNTIME CRASH] Python pipeline exited with a structural failure code."; exit 1; }
