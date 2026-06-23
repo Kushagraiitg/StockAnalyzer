@@ -36,4 +36,5 @@ jobs:
         run: |
           set -e
           echo "[ORCHESTRATOR] Initializing target script execution runtime..."
-          python -X dev pipeline.py || { echo "[CRITICAL RUNTIME CRASH] Python pipeline exited with a structural failure code."; exit 1; }
+          # SDE TIP: The '-u' flag forces stdout/stderr streams to flush instantly
+          python -u -X dev pipeline.py || { echo "[CRITICAL RUNTIME CRASH] Python pipeline exited with a structural failure code."; exit 1; }
