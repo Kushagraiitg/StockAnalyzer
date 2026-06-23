@@ -20,7 +20,6 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.10'
-          # FIX: Removed the explicit cache property to bypass requirements.txt missing errors
 
       - name: Deploy Pipeline Dependencies
         run: |
